@@ -1,0 +1,137 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Nanban Bot</title>
+
+    <style>
+      body {
+        background: linear-gradient(to right, #0f172a, #1e293b);
+        font-family: Arial;
+        color: white;
+        margin: 0;
+      }
+
+      .header {
+        text-align: center;
+        padding: 20px;
+      }
+
+      .logo {
+        font-size: 28px;
+        font-weight: bold;
+        color: #38bdf8;
+      }
+
+      .subtitle {
+        color: #94a3b8;
+      }
+
+      .chat-container {
+        width: 60%;
+        margin: auto;
+        background: #111827;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
+      }
+
+      #chatbox {
+        height: 350px;
+        overflow-y: auto;
+        padding: 10px;
+        background: #0b1220;
+        border-radius: 10px;
+      }
+
+      .message {
+        margin: 10px 0;
+        padding: 10px;
+        border-radius: 8px;
+      }
+
+      .user {
+        background: #1d4ed8;
+        text-align: right;
+      }
+
+      .bot {
+        background: #065f46;
+        text-align: left;
+      }
+
+      .input-area {
+        margin-top: 15px;
+        display: flex;
+      }
+
+      input {
+        width: 80%;
+        padding: 12px;
+        border-radius: 8px;
+        border: none;
+      }
+
+      button {
+        width: 20%;
+        margin-left: 10px;
+        background: #38bdf8;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="header">
+      <div class="logo">🤖 Nanban Bot</div>
+      <div class="subtitle">Your Friendly College Enquiry Assistant</div>
+    </div>
+
+    <div class="chat-container">
+      <div id="chatbox">
+        <p class="bot message">
+          Vanakkam! 😊 I am Nanban Bot. How can I help you?
+        </p>
+      </div>
+
+      <div class="input-area">
+        <input id="msg" placeholder="Ask your question..." />
+        <button onclick="send()">Send</button>
+      </div>
+    </div>
+
+    <script>
+      function send() {
+        let msg = document.getElementById("msg").value;
+
+        if (msg == "") {
+          alert("Please type a question");
+          return;
+        }
+
+        document.getElementById("chatbox").innerHTML +=
+          "<p class='user message'><b>You:</b> " + msg + "</p>";
+
+        fetch("/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: msg }),
+        })
+          .then((res) => res.json())
+          .then((data) => {
+            document.getElementById("chatbox").innerHTML +=
+              "<p class='bot message'><b>Nanban Bot:</b> " +
+              data.response +
+              "</p>";
+
+            document.getElementById("msg").value = "";
+
+            var chat = document.getElementById("chatbox");
+            chat.scrollTop = chat.scrollHeight;
+          });
+      }
+    </script>
+  </body>
+</html>
